@@ -1,5 +1,5 @@
-"""About / Research Methodology Page."""
 import streamlit as st
+import textwrap
 
 
 def render(t):
@@ -7,12 +7,12 @@ def render(t):
     st.markdown(f"### 📖 {t.get('nav_about', 'Tentang Penelitian')}")
 
     # ── Research Overview ──
-    st.markdown(f"""
-    <div class="hero-banner" style="padding:28px 32px;">
-        <h2 style="margin:0 0 8px;">📚 {t.get('about_title', 'Analisis Sentimen Review PUBG Mobile')}</h2>
-        <p style="margin:0; opacity:.9;">{t.get('about_subtitle', 'Menggunakan Metode Naïve Bayes Classifier dengan Ekstraksi Fitur N-Gram')}</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(textwrap.dedent(f"""
+        <div class="hero-banner" style="padding:28px 32px;">
+            <h2 style="margin:0 0 8px;">📚 {t.get('about_title', 'Analisis Sentimen Review PUBG Mobile')}</h2>
+            <p style="margin:0; opacity:.9;">{t.get('about_subtitle', 'Menggunakan Metode Naïve Bayes Classifier dengan Ekstraksi Fitur N-Gram')}</p>
+        </div>
+    """), unsafe_allow_html=True)
 
     # ── Methodology ──
     st.markdown(f"##### 🔬 {t.get('about_methodology', 'Metodologi Penelitian')}")
@@ -42,41 +42,41 @@ def render(t):
     ]
 
     for num, title, desc in steps:
-        st.markdown(f"""
-        <div class="glass-card" style="padding:18px 22px; margin-bottom:10px;">
-            <div style="display:flex; align-items:flex-start; gap:14px;">
-                <span style="font-size:1.5rem;">{num}</span>
-                <div>
-                    <strong style="font-size:.95rem;">{title}</strong>
-                    <p style="opacity:.7; font-size:.85rem; margin:6px 0 0; line-height:1.5;">{desc}</p>
+        st.markdown(textwrap.dedent(f"""
+            <div class="glass-card" style="padding:18px 22px; margin-bottom:10px;">
+                <div style="display:flex; align-items:flex-start; gap:14px;">
+                    <span style="font-size:1.5rem;">{num}</span>
+                    <div>
+                        <strong style="font-size:.95rem;">{title}</strong>
+                        <p style="opacity:.7; font-size:.85rem; margin:6px 0 0; line-height:1.5;">{desc}</p>
+                    </div>
                 </div>
             </div>
-        </div>
-        """, unsafe_allow_html=True)
+        """), unsafe_allow_html=True)
 
     st.markdown("---")
 
     # ── Naïve Bayes Explanation ──
     st.markdown(f"##### 🧮 {t.get('about_nb', 'Algoritma Naïve Bayes')}")
 
-    st.markdown(f"""
-    <div class="glass-card" style="padding:22px;">
-        <p style="line-height:1.7; margin:0 0 14px;">
-            {t.get('nb_desc', 'Naïve Bayes adalah algoritma klasifikasi probabilistik berdasarkan Teorema Bayes dengan asumsi independensi antar fitur. Dalam konteks analisis sentimen, setiap kata (atau N-Gram) dalam review dianggap sebagai fitur independen yang berkontribusi terhadap probabilitas kelas sentimen.')}
-        </p>
-        <div style="background:rgba(102,126,234,.1); border-radius:10px; padding:16px; text-align:center; margin:10px 0;">
-            <p style="font-size:1.1rem; font-weight:600; margin:0; font-family:monospace;">
-                P(C|X) = P(X|C) × P(C) / P(X)
+    st.markdown(textwrap.dedent(f"""
+        <div class="glass-card" style="padding:22px;">
+            <p style="line-height:1.7; margin:0 0 14px;">
+                {t.get('nb_desc', 'Naïve Bayes adalah algoritma klasifikasi probabilistik berdasarkan Teorema Bayes dengan asumsi independensi antar fitur. Dalam konteks analisis sentimen, setiap kata (atau N-Gram) dalam review dianggap sebagai fitur independen yang berkontribusi terhadap probabilitas kelas sentimen.')}
+            </p>
+            <div style="background:rgba(102,126,234,.1); border-radius:10px; padding:16px; text-align:center; margin:10px 0;">
+                <p style="font-size:1.1rem; font-weight:600; margin:0; font-family:monospace;">
+                    P(C|X) = P(X|C) × P(C) / P(X)
+                </p>
+            </div>
+            <p style="opacity:.7; font-size:.85rem; margin:10px 0 0; line-height:1.5;">
+                {t.get('nb_formula_desc', 'Di mana P(C|X) adalah probabilitas kelas C diberikan fitur X, P(X|C) adalah likelihood, P(C) adalah prior probability, dan P(X) adalah evidence.')}
+            </p>
+            <p style="opacity:.7; font-size:.85rem; margin:10px 0 0; line-height:1.5;">
+                {t.get('nb_complement_desc', '<strong>Complement Naïve Bayes</strong> adalah varian yang menghitung probabilitas menggunakan data dari kelas komplemen, sehingga lebih efektif untuk dataset yang tidak seimbang (imbalanced).')}
             </p>
         </div>
-        <p style="opacity:.7; font-size:.85rem; margin:10px 0 0; line-height:1.5;">
-            {t.get('nb_formula_desc', 'Di mana P(C|X) adalah probabilitas kelas C diberikan fitur X, P(X|C) adalah likelihood, P(C) adalah prior probability, dan P(X) adalah evidence.')}
-        </p>
-        <p style="opacity:.7; font-size:.85rem; margin:10px 0 0; line-height:1.5;">
-            {t.get('nb_complement_desc', '<strong>Complement Naïve Bayes</strong> adalah varian yang menghitung probabilitas menggunakan data dari kelas komplemen, sehingga lebih efektif untuk dataset yang tidak seimbang (imbalanced).')}
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    """), unsafe_allow_html=True)
 
     st.markdown("---")
 
@@ -114,22 +114,22 @@ def render(t):
     tech_cols = st.columns(4)
     for i, (icon, name, desc) in enumerate(tech_items):
         with tech_cols[i % 4]:
-            st.markdown(f"""
-            <div class="glass-card" style="padding:16px; text-align:center; margin-bottom:10px; min-height:110px;">
-                <div style="font-size:1.8rem; margin-bottom:8px;">{icon}</div>
-                <strong style="font-size:.85rem;">{name}</strong>
-                <p style="opacity:.6; font-size:.78rem; margin:4px 0 0;">{desc}</p>
-            </div>
-            """, unsafe_allow_html=True)
+            st.markdown(textwrap.dedent(f"""
+                <div class="glass-card" style="padding:16px; text-align:center; margin-bottom:10px; min-height:110px;">
+                    <div style="font-size:1.8rem; margin-bottom:8px;">{icon}</div>
+                    <strong style="font-size:.85rem;">{name}</strong>
+                    <p style="opacity:.6; font-size:.78rem; margin:4px 0 0;">{desc}</p>
+                </div>
+            """), unsafe_allow_html=True)
 
     st.markdown("---")
 
     # ── Credits ──
     st.markdown(f"##### 👨‍💻 {t.get('about_credits', 'Kredit')}")
-    st.markdown(f"""
-    <div class="glass-card" style="padding:22px; text-align:center;">
-        <p style="font-size:1rem; margin:0 0 6px; font-weight:600;">PUBG Mobile Sentiment Analysis Dashboard</p>
-        <p style="opacity:.7; font-size:.88rem; margin:0 0 4px;">{t.get('about_method_label', 'Metode: Naïve Bayes Classifier dengan N-Gram Feature Extraction')}</p>
-        <p style="opacity:.5; font-size:.82rem; margin:12px 0 0;">© 2025 — OctaLectzz</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown(textwrap.dedent(f"""
+        <div class="glass-card" style="padding:22px; text-align:center;">
+            <p style="font-size:1rem; margin:0 0 6px; font-weight:600;">PUBG Mobile Sentiment Analysis Dashboard</p>
+            <p style="opacity:.7; font-size:.88rem; margin:0 0 4px;">{t.get('about_method_label', 'Metode: Naïve Bayes Classifier dengan N-Gram Feature Extraction')}</p>
+            <p style="opacity:.5; font-size:.82rem; margin:12px 0 0;">© 2026</p>
+        </div>
+    """), unsafe_allow_html=True)

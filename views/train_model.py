@@ -1,8 +1,7 @@
 """Train Model Page — dedicated page for model training with config."""
 import streamlit as st
-
-from preprocessing import preprocess_dataframe
 from model import build_model, compare_ngrams, save_model, NGRAM_OPTIONS
+import textwrap
 
 
 def render(t):
@@ -10,10 +9,28 @@ def render(t):
     st.markdown(f"### 🚀 {t.get('nav_train', 'Latih Model')}")
     st.markdown(f"_{t.get('train_page_desc', 'Konfigurasi parameter dan latih model Naïve Bayes untuk klasifikasi sentimen.')}_")
 
+    # 1. Check if raw data is loaded
     df = st.session_state.get("df_raw")
     if df is None or len(df) == 0:
         from views import redirect_to_upload
         redirect_to_upload(t)
+        return
+
+    # 2. Check if preprocessing is completed
+    df_proc = st.session_state.get("df_processed")
+    if df_proc is None or len(df_proc) == 0:
+        st.warning("⚠️ " + t.get("preprocess_first_warning", "Silakan lakukan preprocessing data terlebih dahulu sebelum melatih model."))
+        st.markdown("")
+        col1, col2, col3 = st.columns([1, 2, 1])
+        with col2:
+            if st.button(
+                f"🔧 {t.get('go_to_preprocess', 'Pergi ke Preprocessing')}",
+                type="primary",
+                use_container_width=True,
+                key="redirect_preprocess",
+            ):
+                st.session_state.current_page = f"🔧 {t.get('nav_preprocessing', 'Preprocessing')}"
+                st.rerun()
         return
 
     # ── Model Configuration ──
@@ -29,12 +46,16 @@ def render(t):
         )
         st.session_state.ngram_choice = ngram_choice
     with cfg2:
-        use_stemming = st.checkbox(
-            t.get("use_stemming", "Gunakan Stemming"),
-            value=st.session_state.get("use_stemming", True),
-            key="train_stemming",
+        # Read-only Stemming status based on Preprocessing page setting
+        use_stemming = st.session_state.get("use_stemming", True)
+        stemming_label = "✅ Aktif (Dari Preprocessing)" if use_stemming else "❌ Off (Dari Preprocessing)"
+        st.text_input(
+            "Stemming",
+            value=stemming_label,
+            disabled=True,
+            key="train_stemming_display",
+            help="Status stemming ditentukan saat proses preprocessing dilakukan.",
         )
-        st.session_state.use_stemming = use_stemming
     with cfg3:
         test_pct = st.slider(
             t.get("test_size", "Test Size (%)"),
@@ -48,7 +69,7 @@ def render(t):
     # ── Config Summary ──
     st.markdown("---")
     sum1, sum2, sum3, sum4 = st.columns(4)
-    sum1.metric(t.get("total_reviews", "Total Review"), f"{len(df):,}")
+    sum1.metric(t.get("total_reviews", "Total Review"), f"{len(df_proc):,}")
     sum2.metric(t.get("ngram_label", "N-Gram"), ngram_choice.split(" ")[0])
     sum3.metric("Stemming", "✅ Aktif" if use_stemming else "❌ Off")
     sum4.metric(t.get("test_size", "Test Size"), f"{test_pct}%")
@@ -59,17 +80,14 @@ def render(t):
     train_col, compare_col = st.columns(2)
 
     with train_col:
-        st.markdown(f"""
-        <div class="glass-card" style="padding:22px;">
-            <h4>🧠 {t.get('train_model_title', 'Latih Model Naïve Bayes')}</h4>
-            <p style="opacity:.7; font-size:.85rem;">{t.get('train_model_desc', 'Melatih model Complement Naïve Bayes dengan GridSearchCV untuk menemukan hyperparameter optimal.')}</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(textwrap.dedent(f"""
+            <div class="glass-card" style="padding:22px;">
+                <h4>🧠 {t.get('train_model_title', 'Latih Model Naïve Bayes')}</h4>
+                <p style="opacity:.7; font-size:.85rem;">{t.get('train_model_desc', 'Melatih model Complement Naïve Bayes dengan GridSearchCV untuk menemukan hyperparameter optimal.')}</p>
+            </div>
+        """), unsafe_allow_html=True)
         st.markdown("")
         if st.button(t["train_btn"], use_container_width=True, type="primary", key="train_main"):
-            with st.spinner(t["preprocess_spinner"]):
-                df_proc = preprocess_dataframe(df, use_stemming=use_stemming)
-                st.session_state.df_processed = df_proc
             with st.spinner(t["train_spinner"]):
                 ngram_range = NGRAM_OPTIONS[ngram_choice]
                 result = build_model(
@@ -82,17 +100,14 @@ def render(t):
             st.rerun()
 
     with compare_col:
-        st.markdown(f"""
-        <div class="glass-card" style="padding:22px;">
-            <h4>📊 {t.get('compare_title', 'Bandingkan N-Gram')}</h4>
-            <p style="opacity:.7; font-size:.85rem;">{t.get('compare_desc', 'Membandingkan performa semua konfigurasi N-Gram secara otomatis.')}</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(textwrap.dedent(f"""
+            <div class="glass-card" style="padding:22px;">
+                <h4>📊 {t.get('compare_title', 'Bandingkan N-Gram')}</h4>
+                <p style="opacity:.7; font-size:.85rem;">{t.get('compare_desc', 'Membandingkan performa semua konfigurasi N-Gram secara otomatis.')}</p>
+            </div>
+        """), unsafe_allow_html=True)
         st.markdown("")
         if st.button(t["compare_btn"], use_container_width=True, type="secondary", key="compare_main"):
-            with st.spinner(t["preprocess_spinner"]):
-                df_proc = preprocess_dataframe(df, use_stemming=use_stemming)
-                st.session_state.df_processed = df_proc
             with st.spinner(t["compare_spinner"]):
                 comparison = compare_ngrams(
                     df_proc["cleaned_text"], df_proc["sentiment"],

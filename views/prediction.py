@@ -1,5 +1,5 @@
-"""Prediction Page — manual sentiment prediction with history."""
 import streamlit as st
+import textwrap
 
 from model import predict_raw_text
 
@@ -49,12 +49,12 @@ def render(t):
 
             # ── Result Display ──
             badge_class = f"badge-{pred.lower()}"
-            st.markdown(f"""
-            <div style="text-align:center; padding:28px 0;">
-                <p style="font-size:1rem; opacity:.7; margin-bottom:10px;">{t['predict_result']}</p>
-                <span class="badge {badge_class}" style="font-size:1.6rem; padding:12px 36px;">{pred}</span>
-            </div>
-            """, unsafe_allow_html=True)
+            st.markdown(textwrap.dedent(f"""
+                <div style="text-align:center; padding:28px 0;">
+                    <p style="font-size:1rem; opacity:.7; margin-bottom:10px;">{t['predict_result']}</p>
+                    <span class="badge {badge_class}" style="font-size:1.6rem; padding:12px 36px;">{pred}</span>
+                </div>
+            """), unsafe_allow_html=True)
 
             # ── Probability Gauges ──
             st.markdown(f"##### {t['prob_per_class']}")

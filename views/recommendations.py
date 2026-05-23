@@ -1,7 +1,7 @@
-"""Developer Recommendations Page — auto-generated insights from sentiment data."""
 import streamlit as st
 import pandas as pd
 from collections import Counter
+import textwrap
 
 SENTIMENT_COLORS = {"Positif": "#10b981", "Netral": "#f59e0b", "Negatif": "#ef4444"}
 
@@ -61,12 +61,12 @@ def render(t):
         count = sentiment_counts.get(sent, 0)
         pct = count / total * 100 if total > 0 else 0
         with col:
-            st.markdown(f"""
-            <div class="glass-card" style="padding:20px; text-align:center; border-top:3px solid {color};">
-                <h3 style="margin:0; color:{color};">{pct:.1f}%</h3>
-                <p style="margin:4px 0 0; opacity:.7;">{sent} ({count:,})</p>
-            </div>
-            """, unsafe_allow_html=True)
+            st.markdown(textwrap.dedent(f"""
+                <div class="glass-card" style="padding:20px; text-align:center; border-top:3px solid {color};">
+                    <h3 style="margin:0; color:{color};">{pct:.1f}%</h3>
+                    <p style="margin:4px 0 0; opacity:.7;">{sent} ({count:,})</p>
+                </div>
+            """), unsafe_allow_html=True)
 
     st.markdown("---")
 
@@ -89,15 +89,15 @@ def render(t):
         for i, (cat, count) in enumerate(complaint_counts.items()):
             pct = count / max(len(" ".join(neg_texts).split()), 1) * 100
             severity = "🔴" if pct > 2 else "🟡" if pct > 0.5 else "🟢"
-            st.markdown(f"""
-            <div class="glass-card" style="padding:14px 20px; margin-bottom:8px; display:flex; align-items:center; gap:12px;">
-                <span style="font-size:1.3rem;">{severity}</span>
-                <div style="flex:1;">
-                    <strong>{cat}</strong>
-                    <span style="opacity:.6; font-size:.85rem; margin-left:8px;">({count} kemunculan kata kunci)</span>
+            st.markdown(textwrap.dedent(f"""
+                <div class="glass-card" style="padding:14px 20px; margin-bottom:8px; display:flex; align-items:center; gap:12px;">
+                    <span style="font-size:1.3rem;">{severity}</span>
+                    <div style="flex:1;">
+                        <strong>{cat}</strong>
+                        <span style="opacity:.6; font-size:.85rem; margin-left:8px;">({count} kemunculan kata kunci)</span>
+                    </div>
                 </div>
-            </div>
-            """, unsafe_allow_html=True)
+            """), unsafe_allow_html=True)
 
         st.markdown("---")
 
@@ -110,12 +110,12 @@ def render(t):
         highlight_cols = st.columns(min(len(positive_counts), 3))
         for i, (cat, count) in enumerate(positive_counts.items()):
             with highlight_cols[i % 3]:
-                st.markdown(f"""
-                <div class="glass-card" style="padding:18px; text-align:center; border-top:3px solid #10b981;">
-                    <h4 style="margin:0 0 6px; color:#10b981;">✅ {cat}</h4>
-                    <p style="margin:0; opacity:.7; font-size:.85rem;">{count} kemunculan</p>
-                </div>
-                """, unsafe_allow_html=True)
+                st.markdown(textwrap.dedent(f"""
+                    <div class="glass-card" style="padding:18px; text-align:center; border-top:3px solid #10b981;">
+                        <h4 style="margin:0 0 6px; color:#10b981;">✅ {cat}</h4>
+                        <p style="margin:0; opacity:.7; font-size:.85rem;">{count} kemunculan</p>
+                    </div>
+                """), unsafe_allow_html=True)
 
         st.markdown("---")
 
@@ -144,12 +144,12 @@ def render(t):
         recommendations.append(("💰", t.get("rec_monetize", "Review ulang model monetisasi. Pertimbangkan menawarkan lebih banyak konten gratis.")))
 
     for icon, text in recommendations:
-        st.markdown(f"""
-        <div class="glass-card" style="padding:16px 20px; margin-bottom:8px; display:flex; align-items:flex-start; gap:12px;">
-            <span style="font-size:1.4rem;">{icon}</span>
-            <p style="margin:0; line-height:1.5;">{text}</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(textwrap.dedent(f"""
+            <div class="glass-card" style="padding:16px 20px; margin-bottom:8px; display:flex; align-items:flex-start; gap:12px;">
+                <span style="font-size:1.4rem;">{icon}</span>
+                <p style="margin:0; line-height:1.5;">{text}</p>
+            </div>
+        """), unsafe_allow_html=True)
 
     # ── Sample Negative Reviews ──
     st.markdown("---")

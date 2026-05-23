@@ -1,12 +1,19 @@
-"""Preprocessing Page — text cleaning pipeline and before/after comparison."""
 import streamlit as st
-from views import redirect_to_train
+from preprocessing import preprocess_dataframe
+import textwrap
 
 
 def render(t):
     """Render the Preprocessing page."""
     st.markdown(f"### 🔧 {t.get('nav_preprocessing', 'Preprocessing')}")
     st.markdown(f"_{t.get('preprocess_page_desc', 'Pipeline pembersihan teks untuk mempersiapkan data sebelum klasifikasi.')}_")
+
+    # Check raw data existence
+    df_raw = st.session_state.get("df_raw")
+    if df_raw is None or len(df_raw) == 0:
+        from views import redirect_to_upload
+        redirect_to_upload(t)
+        return
 
     # ── Pipeline Steps ──
     st.markdown(f"##### 🔄 {t.get('pipeline_title', 'Pipeline Preprocessing')}")
@@ -24,27 +31,55 @@ def render(t):
     cols = st.columns(4)
     for i, (num, title, desc) in enumerate(steps):
         with cols[i % 4]:
-            st.markdown(f"""
-            <div class="glass-card" style="padding:18px; margin-bottom:12px; min-height:130px;">
-                <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-                    <span class="step-badge">{num}</span>
-                    <strong style="font-size:.88rem;">{title}</strong>
+            st.markdown(textwrap.dedent(f"""
+                <div class="glass-card" style="padding:18px; margin-bottom:12px; min-height:130px;">
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                        <span class="step-badge">{num}</span>
+                        <strong style="font-size:.88rem;">{title}</strong>
+                    </div>
+                    <p style="opacity:.7; font-size:.82rem; margin:0; line-height:1.4;">{desc}</p>
                 </div>
-                <p style="opacity:.7; font-size:.82rem; margin:0; line-height:1.4;">{desc}</p>
-            </div>
-            """, unsafe_allow_html=True)
-
-    stemming_status = "✅ Aktif" if st.session_state.get("use_stemming", True) else "❌ Nonaktif"
-    st.info(f"🔧 **Stemming:** {stemming_status} — " + t.get("stemming_note", "Ubah di konfigurasi model pada sidebar."))
+            """), unsafe_allow_html=True)
 
     st.markdown("---")
+
+    # ── Configuration & Execution ──
+    st.markdown(f"##### ⚙️ {t.get('preprocess_settings', 'Pengaturan Preprocessing')}")
+    
+    c1, c2 = st.columns([2, 1])
+    with c1:
+        use_stemming = st.checkbox(
+            t.get("use_stemming", "Gunakan Stemming (PySastrawi)"),
+            value=st.session_state.get("use_stemming", True),
+            key="prep_use_stemming",
+            help="Mengubah kata ke bentuk dasarnya. Proses ini membutuhkan waktu tambahan.",
+        )
+        st.session_state.use_stemming = use_stemming
+    with c2:
+        btn_preprocess = st.button(
+            t.get("start_preprocess_btn", "⚡ Mulai Preprocessing Teks"),
+            type="primary",
+            use_container_width=True,
+            key="start_preprocess",
+        )
+
+    if btn_preprocess:
+        with st.spinner(t.get("preprocess_spinner", "⏳ Preprocessing teks...")):
+            df_proc = preprocess_dataframe(df_raw, use_stemming=use_stemming)
+            st.session_state.df_processed = df_proc
+            # Clear previous trained model because the preprocessing has changed
+            st.session_state.model_result = None
+            st.session_state.ngram_comparison = None
+        st.toast(t.get("preprocess_success", "✅ Preprocessing selesai!"), icon="🎉")
+        st.rerun()
 
     # ── Before/After Comparison ──
     df_proc = st.session_state.get("df_processed")
     if df_proc is None:
-        redirect_to_train(t)
+        st.info("💡 " + t.get("preprocess_hint", "Klik tombol **Mulai Preprocessing Teks** di atas untuk memproses data ulasan."))
         return
 
+    st.markdown("---")
     st.markdown(f"##### 📝 {t['before_after']}")
 
     # Stats row
@@ -61,7 +96,45 @@ def render(t):
 
     st.markdown("---")
 
-    # Comparison table
-    compare_df = df_proc[["review_text", "cleaned_text", "sentiment"]].head(20).copy()
-    compare_df.columns = [t["original_review"], t["after_preprocess"], t["sentiment"]]
-    st.dataframe(compare_df, use_container_width=True, height=400)
+    # Comparison table showing intermediate steps
+    cols_to_use = [
+        "ulasan_asli", "case_folding", "cleaning", "normalisasi", 
+        "tokenisasi", "stopword_removal", "stemming", "cleaned_text"
+    ]
+    
+    # Fallback/robust logic to prevent crashes if session state contains old dataframe format
+    if not all(col in df_proc.columns for col in cols_to_use):
+        fallback_df = df_proc.copy()
+        if "review_text" in fallback_df.columns:
+            fallback_df["ulasan_asli"] = fallback_df["review_text"]
+        for col in cols_to_use:
+            if col not in fallback_df.columns:
+                fallback_df[col] = fallback_df["cleaned_text"] if "cleaned_text" in fallback_df.columns else ""
+        compare_df = fallback_df[cols_to_use].copy()
+    else:
+        compare_df = df_proc[cols_to_use].copy()
+        
+    compare_df.columns = [
+        t.get("original_review", "Ulasan Asli"),
+        "Case Folding",
+        "Cleaning",
+        "Normalisasi",
+        "Tokenisasi",
+        "Stopword Removal",
+        "Stemming",
+        "Hasil"
+    ]
+    st.dataframe(compare_df, use_container_width=True, height=450)
+
+    # Proceed to next page CTA
+    st.markdown("")
+    c_left, c_right = st.columns([2, 1])
+    with c_right:
+        if st.button(
+            f"Lanjut ke Latih Model 🚀",
+            type="primary",
+            use_container_width=True,
+            key="go_to_train_from_prep",
+        ):
+            st.session_state.current_page = f"🚀 {t.get('nav_train', 'Latih Model')}"
+            st.rerun()

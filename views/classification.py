@@ -1,9 +1,8 @@
-"""Classification Page — model training and N-Gram comparison."""
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import textwrap
 
-from preprocessing import preprocess_dataframe
 from model import build_model, compare_ngrams, save_model, NGRAM_OPTIONS
 
 SENTIMENT_COLORS = {"Positif": "#10b981", "Netral": "#f59e0b", "Negatif": "#ef4444"}
@@ -14,10 +13,28 @@ def render(t):
     st.markdown(f"### 🧠 {t.get('nav_classification', 'Klasifikasi Sentimen')}")
     st.markdown(f"_{t.get('classification_desc', 'Latih model Naïve Bayes dan bandingkan konfigurasi N-Gram.')}_")
 
+    # 1. Check if raw data is loaded
     df = st.session_state.get("df_raw")
     if df is None or len(df) == 0:
         from views import redirect_to_upload
         redirect_to_upload(t)
+        return
+
+    # 2. Check if preprocessing is completed
+    df_proc = st.session_state.get("df_processed")
+    if df_proc is None or len(df_proc) == 0:
+        st.warning("⚠️ " + t.get("preprocess_first_warning", "Silakan lakukan preprocessing data terlebih dahulu sebelum melatih model."))
+        st.markdown("")
+        col1, col2, col3 = st.columns([1, 2, 1])
+        with col2:
+            if st.button(
+                f"🔧 {t.get('go_to_preprocess', 'Pergi ke Preprocessing')}",
+                type="primary",
+                use_container_width=True,
+                key="redirect_preprocess_class",
+            ):
+                st.session_state.current_page = f"🔧 {t.get('nav_preprocessing', 'Preprocessing')}"
+                st.rerun()
         return
 
     # ── Current Configuration ──
@@ -31,7 +48,7 @@ def render(t):
     cfg1.metric(t.get("ngram_label", "N-Gram"), ngram_choice.split(" ")[0])
     cfg2.metric(t.get("test_size", "Test Size"), f"{int(test_size * 100)}%")
     cfg3.metric("Stemming", "✅ Aktif" if use_stemming else "❌ Off")
-    cfg4.metric(t["total_reviews"], f"{len(df):,}")
+    cfg4.metric(t["total_reviews"], f"{len(df_proc):,}")
 
     st.markdown("---")
 
@@ -41,17 +58,14 @@ def render(t):
     train_col1, train_col2 = st.columns(2)
 
     with train_col1:
-        st.markdown(f"""
-        <div class="glass-card" style="padding:20px;">
-            <h4>🧠 {t.get('train_model_title', 'Latih Model Naïve Bayes')}</h4>
-            <p style="opacity:.7; font-size:.85rem;">{t.get('train_model_desc', 'Melatih model Complement Naïve Bayes dengan GridSearchCV untuk hyperparameter tuning.')}</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(textwrap.dedent(f"""
+            <div class="glass-card" style="padding:20px;">
+                <h4>🧠 {t.get('train_model_title', 'Latih Model Naïve Bayes')}</h4>
+                <p style="opacity:.7; font-size:.85rem;">{t.get('train_model_desc', 'Melatih model Complement Naïve Bayes dengan GridSearchCV untuk hyperparameter tuning.')}</p>
+            </div>
+        """), unsafe_allow_html=True)
         st.markdown("")
         if st.button(t["train_btn"], use_container_width=True, type="primary", key="btn_train_main"):
-            with st.spinner(t["preprocess_spinner"]):
-                df_proc = preprocess_dataframe(df, use_stemming=use_stemming)
-                st.session_state.df_processed = df_proc
             with st.spinner(t["train_spinner"]):
                 ngram_range = NGRAM_OPTIONS[ngram_choice]
                 result = build_model(
@@ -64,17 +78,14 @@ def render(t):
             st.rerun()
 
     with train_col2:
-        st.markdown(f"""
-        <div class="glass-card" style="padding:20px;">
-            <h4>📊 {t.get('compare_title', 'Bandingkan N-Gram')}</h4>
-            <p style="opacity:.7; font-size:.85rem;">{t.get('compare_desc', 'Membandingkan performa semua konfigurasi N-Gram untuk menemukan yang terbaik.')}</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(textwrap.dedent(f"""
+            <div class="glass-card" style="padding:20px;">
+                <h4>📊 {t.get('compare_title', 'Bandingkan N-Gram')}</h4>
+                <p style="opacity:.7; font-size:.85rem;">{t.get('compare_desc', 'Membandingkan performa semua konfigurasi N-Gram untuk menemukan yang terbaik.')}</p>
+            </div>
+        """), unsafe_allow_html=True)
         st.markdown("")
         if st.button(t["compare_btn"], use_container_width=True, type="secondary", key="btn_compare_main"):
-            with st.spinner(t["preprocess_spinner"]):
-                df_proc = preprocess_dataframe(df, use_stemming=use_stemming)
-                st.session_state.df_processed = df_proc
             with st.spinner(t["compare_spinner"]):
                 comparison = compare_ngrams(
                     df_proc["cleaned_text"], df_proc["sentiment"], test_size=test_size,

@@ -1,8 +1,8 @@
-"""N-Gram Extraction Page — feature analysis and top N-Gram display."""
 import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.express as px
+import textwrap
 from model import NGRAM_OPTIONS
 
 
@@ -22,13 +22,13 @@ def render(t):
     ]
     for i, (title, desc, example) in enumerate(ngram_info):
         with cols[i]:
-            st.markdown(f"""
-            <div class="glass-card" style="padding:20px; text-align:center;">
-                <h4 style="margin:0 0 8px; color:#667eea;">{title}</h4>
-                <p style="opacity:.7; font-size:.85rem; margin:0 0 10px;">{desc}</p>
-                <code style="font-size:.8rem;">{example}</code>
-            </div>
-            """, unsafe_allow_html=True)
+            st.markdown(textwrap.dedent(f"""
+                <div class="glass-card" style="padding:20px; text-align:center;">
+                    <h4 style="margin:0 0 8px; color:#667eea;">{title}</h4>
+                    <p style="opacity:.7; font-size:.85rem; margin:0 0 10px;">{desc}</p>
+                    <code style="font-size:.8rem;">{example}</code>
+                </div>
+            """), unsafe_allow_html=True)
 
     st.markdown("")
     st.info(t.get("ngram_tfidf_note", "💡 Fitur N-Gram diekstrak menggunakan **TF-IDF Vectorizer** yang mengukur kepentingan setiap N-Gram dalam dokumen relatif terhadap seluruh korpus."))

@@ -159,18 +159,65 @@ def preprocess(text, use_stemming=True):
 def preprocess_dataframe(df, text_column="review_text", use_stemming=True):
     """
     Preprocessing seluruh DataFrame.
-    Menambahkan kolom 'cleaned_text' ke DataFrame.
+    Menambahkan kolom detail preprocessing ke DataFrame:
+    ulasan_asli, case_folding, cleaning, normalisasi, tokenisasi, stopword_removal, stemming, cleaned_text.
     """
     import pandas as pd
     df = df.copy()
     total = len(df)
-    cleaned = []
+    
+    ulasan_asli_col = []
+    case_folding_col = []
+    cleaning_col = []
+    normalisasi_col = []
+    tokenisasi_col = []
+    stopword_removal_col = []
+    stemming_col = []
+    cleaned_text_col = []
+    
     for i, text in enumerate(df[text_column]):
-        cleaned.append(preprocess(str(text), use_stemming=use_stemming))
+        orig = str(text)
+        # 1. Case Folding
+        cf = case_folding(orig)
+        # 2. Cleaning (repeated chars & regex cleaning)
+        clean = normalize_repeated_chars(cf)
+        clean = clean_text(clean)
+        # 3. Normalisasi (slang translation & negation handling)
+        norm = normalize_slang(clean)
+        norm = handle_negation(norm)
+        # 4. Tokenisasi (split by space and join with comma)
+        tokens = norm.split()
+        tokenized = ", ".join(tokens)
+        # 5. Stopword Removal
+        stop = remove_stopwords(norm)
+        # 6. Stemming
+        if use_stemming:
+            stem = stem_text(stop)
+        else:
+            stem = stop
+            
+        ulasan_asli_col.append(orig)
+        case_folding_col.append(cf)
+        cleaning_col.append(clean)
+        normalisasi_col.append(norm)
+        tokenisasi_col.append(tokenized)
+        stopword_removal_col.append(stop)
+        stemming_col.append(stem)
+        cleaned_text_col.append(stem)
+        
         if (i + 1) % 50 == 0 or (i + 1) == total:
             print(f"  Preprocessing: {i+1}/{total}", end="\r")
     print()
-    df["cleaned_text"] = cleaned
+    
+    df["ulasan_asli"] = ulasan_asli_col
+    df["case_folding"] = case_folding_col
+    df["cleaning"] = cleaning_col
+    df["normalisasi"] = normalisasi_col
+    df["tokenisasi"] = tokenisasi_col
+    df["stopword_removal"] = stopword_removal_col
+    df["stemming"] = stemming_col
+    df["cleaned_text"] = cleaned_text_col
+    
     # Hapus baris kosong setelah preprocessing
     df = df[df["cleaned_text"].str.strip().astype(bool)]
     return df

@@ -1,7 +1,7 @@
-"""Upload Dataset Page — data source management."""
 import streamlit as st
 import pandas as pd
 import os
+import textwrap
 
 from scraper import (
     generate_sample_data, scrape_reviews, scrape_multiple_countries,
@@ -23,12 +23,12 @@ def render(t):
 
     # ── Tab 1: Sample Data ──
     with tab1:
-        st.markdown(f"""
-        <div class="glass-card" style="padding:24px;">
-            <h4>📦 {t.get('sample_title', 'Data Sample PUBG Mobile')}</h4>
-            <p style="opacity:.8;">{t.get('sample_desc', 'Gunakan data sample berisi 100 review PUBG Mobile dalam Bahasa Indonesia untuk demo dan pengujian cepat.')}</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(textwrap.dedent(f"""
+            <div class="glass-card" style="padding:24px;">
+                <h4>📦 {t.get('sample_title', 'Data Sample PUBG Mobile')}</h4>
+                <p style="opacity:.8;">{t.get('sample_desc', 'Gunakan data sample berisi 100 review PUBG Mobile dalam Bahasa Indonesia untuk demo dan pengujian cepat.')}</p>
+            </div>
+        """), unsafe_allow_html=True)
         st.markdown("")
 
         if st.button(t["load_sample"], use_container_width=True, type="primary"):
@@ -47,12 +47,12 @@ def render(t):
 
     # ── Tab 2: Scrape App Store ──
     with tab2:
-        st.markdown(f"""
-        <div class="glass-card" style="padding:24px;">
-            <h4>🌐 {t.get('scrape_title', 'Scrape Review dari Apple App Store')}</h4>
-            <p style="opacity:.8;">{t.get('scrape_desc', 'Ambil data review secara real-time dari App Store berbagai negara menggunakan RSS Feed.')}</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(textwrap.dedent(f"""
+            <div class="glass-card" style="padding:24px;">
+                <h4>🌐 {t.get('scrape_title', 'Scrape Review dari Apple App Store')}</h4>
+                <p style="opacity:.8;">{t.get('scrape_desc', 'Ambil data review secara real-time dari App Store berbagai negara menggunakan RSS Feed.')}</p>
+            </div>
+        """), unsafe_allow_html=True)
         st.markdown("")
 
         select_all = st.checkbox(t["select_all"], value=False)
@@ -89,12 +89,12 @@ def render(t):
 
     # ── Tab 3: Upload CSV ──
     with tab3:
-        st.markdown(f"""
-        <div class="glass-card" style="padding:24px;">
-            <h4>📄 {t.get('csv_title', 'Upload File CSV')}</h4>
-            <p style="opacity:.8;">{t.get('csv_desc', 'Upload file CSV Anda sendiri. Kolom utama yang dibutuhkan: <code>review</code> (atau <code>review_text</code>) dan <code>rating</code>. Kolom tambahan lainnya seperti <code>title</code>, <code>userName</code>, <code>date</code>, dan <code>country</code> akan otomatis diimpor jika tersedia.')}</p>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(textwrap.dedent(f"""
+            <div class="glass-card" style="padding:24px;">
+                <h4>📄 {t.get('csv_title', 'Upload File CSV')}</h4>
+                <p style="opacity:.8;">{t.get('csv_desc', 'Upload file CSV Anda sendiri. Kolom utama yang dibutuhkan: <code>review</code> (atau <code>review_text</code>) dan <code>rating</code>. Kolom tambahan lainnya seperti <code>title</code>, <code>userName</code>, <code>date</code>, dan <code>country</code> akan otomatis diimpor jika tersedia.')}</p>
+            </div>
+        """), unsafe_allow_html=True)
         st.markdown("")
 
         uploaded = st.file_uploader(t["upload_csv"], type=["csv"])

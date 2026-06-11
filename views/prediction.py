@@ -36,6 +36,7 @@ def render(t):
             pred, proba, cleaned = predict_raw_text(
                 user_text, result["model"], result["vectorizer"],
                 use_stemming=st.session_state.get("use_stemming", True),
+                use_stopwords=st.session_state.get("use_stopwords", True),
             )
 
             # Save to history
@@ -88,6 +89,7 @@ def render(t):
             pred, proba, cleaned = predict_raw_text(
                 ex, result["model"], result["vectorizer"],
                 use_stemming=st.session_state.get("use_stemming", True),
+                use_stopwords=st.session_state.get("use_stopwords", True),
             )
             badge_class = f"badge-{pred.lower()}"
             st.markdown(f'<span class="badge {badge_class}">{pred}</span> — {ex}', unsafe_allow_html=True)

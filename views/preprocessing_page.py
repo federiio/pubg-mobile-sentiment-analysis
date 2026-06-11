@@ -46,7 +46,7 @@ def render(t):
     # ── Configuration & Execution ──
     st.markdown(f"##### ⚙️ {t.get('preprocess_settings', 'Pengaturan Preprocessing')}")
     
-    c1, c2 = st.columns([2, 1])
+    c1, c2, c3 = st.columns([1.3, 1.3, 1.1])
     with c1:
         use_stemming = st.checkbox(
             t.get("use_stemming", "Gunakan Stemming (PySastrawi)"),
@@ -56,6 +56,15 @@ def render(t):
         )
         st.session_state.use_stemming = use_stemming
     with c2:
+        use_stopwords = st.checkbox(
+            t.get("use_stopwords", "Gunakan Stopword Removal"),
+            value=st.session_state.get("use_stopwords", True),
+            key="prep_use_stopwords",
+            help="Menghapus kata-kata umum yang kurang bermakna untuk analisis sentimen.",
+        )
+        st.session_state.use_stopwords = use_stopwords
+    with c3:
+        st.markdown("<div style='height: 4px;'></div>", unsafe_allow_html=True)
         btn_preprocess = st.button(
             t.get("start_preprocess_btn", "⚡ Mulai Preprocessing Teks"),
             type="primary",
@@ -65,11 +74,16 @@ def render(t):
 
     if btn_preprocess:
         with st.spinner(t.get("preprocess_spinner", "⏳ Preprocessing teks...")):
-            df_proc = preprocess_dataframe(df_raw, use_stemming=use_stemming)
+            df_proc = preprocess_dataframe(
+                df_raw, 
+                use_stemming=use_stemming, 
+                use_stopwords=use_stopwords
+            )
             st.session_state.df_processed = df_proc
-            # Clear previous trained model because the preprocessing has changed
+            # Clear previous trained model and extracted features because the preprocessing has changed
             st.session_state.model_result = None
             st.session_state.ngram_comparison = None
+            st.session_state.ngram_extracted_features = None
         st.toast(t.get("preprocess_success", "✅ Preprocessing selesai!"), icon="🎉")
         st.rerun()
 
@@ -131,10 +145,10 @@ def render(t):
     c_left, c_right = st.columns([2, 1])
     with c_right:
         if st.button(
-            f"Lanjut ke Latih Model 🚀",
+            "Lanjut ke Ekstraksi N-Gram 📐",
             type="primary",
             use_container_width=True,
-            key="go_to_train_from_prep",
+            key="go_to_ngram_from_prep",
         ):
-            st.session_state.current_page = f"🚀 {t.get('nav_train', 'Latih Model')}"
+            st.session_state.current_page = f"📐 {t.get('nav_ngram', 'Ekstraksi N-Gram')}"
             st.rerun()

@@ -33,8 +33,26 @@ def render(t):
 
         if st.button(t["load_sample"], use_container_width=True, type="primary"):
             with st.spinner(t["load_sample_spinner"]):
-                generate_sample_data()
-            st.session_state.df_raw = pd.read_csv(OUTPUT_FILE)
+                import shutil
+                shutil.copy(r"d:\Skripsi Terbaru\Sistem Analisis\data\test_emoji.csv", OUTPUT_FILE)
+            st.session_state.df_raw = pd.read_csv(OUTPUT_FILE, encoding="utf-8-sig")
+            
+            # Normalize and clean sentiment column to support emojis and prevent crashes
+            if "sentiment" in st.session_state.df_raw.columns:
+                def clean_sentiment_label(val):
+                    if pd.isna(val):
+                        return "Netral"
+                    val_str = str(val).lower().strip()
+                    if "positif" in val_str or "positive" in val_str or "pos" in val_str or "👍" in val_str:
+                        return "Positif"
+                    elif "negatif" in val_str or "negative" in val_str or "neg" in val_str or "👎" in val_str:
+                        return "Negatif"
+                    elif "netral" in val_str or "neutral" in val_str or "net" in val_str:
+                        return "Netral"
+                    else:
+                        return "Netral"
+                st.session_state.df_raw["sentiment"] = st.session_state.df_raw["sentiment"].apply(clean_sentiment_label)
+                
             st.session_state.df_processed = None
             st.session_state.model_result = None
             st.session_state.ngram_comparison = None
@@ -43,7 +61,7 @@ def render(t):
 
         # Auto-load existing file
         if st.session_state.df_raw is None and os.path.exists(OUTPUT_FILE):
-            st.session_state.df_raw = pd.read_csv(OUTPUT_FILE)
+            st.session_state.df_raw = pd.read_csv(OUTPUT_FILE, encoding="utf-8-sig")
 
     # ── Tab 2: Scrape App Store ──
     with tab2:
@@ -99,34 +117,60 @@ def render(t):
 
         uploaded = st.file_uploader(t["upload_csv"], type=["csv"])
         if uploaded is not None:
-            df_uploaded = pd.read_csv(uploaded)
+            df_uploaded = None
+            for encoding in ["utf-8", "utf-8-sig", "latin-1"]:
+                try:
+                    uploaded.seek(0)
+                    df_uploaded = pd.read_csv(uploaded, encoding=encoding)
+                    break
+                except Exception:
+                    continue
             
-            # Map columns to internal names
-            rename_map = {}
-            if "review" in df_uploaded.columns and "review_text" not in df_uploaded.columns:
-                rename_map["review"] = "review_text"
-            if "userName" in df_uploaded.columns and "username" not in df_uploaded.columns:
-                rename_map["username"] = "username"
-            if "userName" in df_uploaded.columns and "username" not in df_uploaded.columns and "userName" not in rename_map:
-                rename_map["userName"] = "username"
-                
-            if rename_map:
-                df_uploaded = df_uploaded.rename(columns=rename_map)
-                
-            # If rating column exists but sentiment doesn't, auto-generate sentiment
-            if "rating" in df_uploaded.columns and "sentiment" not in df_uploaded.columns:
-                from scraper import label_sentiment
-                df_uploaded["sentiment"] = df_uploaded["rating"].apply(label_sentiment)
-                
-            # Ensure date column has correct string format if it exists
-            if "date" in df_uploaded.columns:
-                df_uploaded["date"] = df_uploaded["date"].astype(str).str[:10]
-                
-            st.session_state.df_raw = df_uploaded
-            st.session_state.df_processed = None
-            st.session_state.model_result = None
-            st.session_state.ngram_comparison = None
-            st.success(f"✅ {len(st.session_state.df_raw)} {t['rows_loaded']}")
+            if df_uploaded is None:
+                st.error("Gagal membaca file CSV. Pastikan file menggunakan encoding yang didukung (UTF-8/Latin-1).")
+            else:
+                # Map columns to internal names
+                rename_map = {}
+                if "review" in df_uploaded.columns and "review_text" not in df_uploaded.columns:
+                    rename_map["review"] = "review_text"
+                if "userName" in df_uploaded.columns and "username" not in df_uploaded.columns:
+                    rename_map["username"] = "username"
+                if "userName" in df_uploaded.columns and "username" not in df_uploaded.columns and "userName" not in rename_map:
+                    rename_map["userName"] = "username"
+                    
+                if rename_map:
+                    df_uploaded = df_uploaded.rename(columns=rename_map)
+                    
+                # If rating column exists but sentiment doesn't, auto-generate sentiment
+                if "rating" in df_uploaded.columns and "sentiment" not in df_uploaded.columns:
+                    from scraper import label_sentiment
+                    df_uploaded["sentiment"] = df_uploaded["rating"].apply(label_sentiment)
+                    
+                # Normalize and clean sentiment column to support emojis and prevent crashes
+                if "sentiment" in df_uploaded.columns:
+                    def clean_sentiment_label(val):
+                        if pd.isna(val):
+                            return "Netral"
+                        val_str = str(val).lower().strip()
+                        if "positif" in val_str or "positive" in val_str or "pos" in val_str or "👍" in val_str:
+                            return "Positif"
+                        elif "negatif" in val_str or "negative" in val_str or "neg" in val_str or "👎" in val_str:
+                            return "Negatif"
+                        elif "netral" in val_str or "neutral" in val_str or "net" in val_str:
+                            return "Netral"
+                        else:
+                            return "Netral"
+                    df_uploaded["sentiment"] = df_uploaded["sentiment"].apply(clean_sentiment_label)
+
+                # Ensure date column has correct string format if it exists
+                if "date" in df_uploaded.columns:
+                    df_uploaded["date"] = df_uploaded["date"].astype(str).str[:10]
+                    
+                st.session_state.df_raw = df_uploaded
+                st.session_state.df_processed = None
+                st.session_state.model_result = None
+                st.session_state.ngram_comparison = None
+                st.success(f"✅ {len(st.session_state.df_raw)} {t['rows_loaded']}")
 
     # ── Data Preview ──
     st.markdown("---")

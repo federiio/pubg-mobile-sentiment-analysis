@@ -15,9 +15,20 @@ COUNTRY_OPTIONS = {
 }
 
 def label_sentiment(rating):
-    if rating <= 2: return "Negatif"
-    elif rating == 3: return "Netral"
-    else: return "Positif"
+    import re
+    try:
+        if isinstance(rating, str):
+            digits = re.findall(r"\d+", rating)
+            if digits:
+                rating = int(digits[0])
+            else:
+                return "Netral"
+        val = float(rating)
+        if val <= 2: return "Negatif"
+        elif val == 3: return "Netral"
+        else: return "Positif"
+    except Exception:
+        return "Netral"
 
 def scrape_reviews(country="id", how_many=500, output_path=None):
     if output_path is None: output_path = OUTPUT_FILE
@@ -196,6 +207,9 @@ def generate_sample_data(output_path=None):
         ("Customer service tidak responsif. Masalah tidak diselesaikan.", "CS Buruk", "3.3.0"),
         ("Game penuh ketidakadilan. Sistem ranking rusak.", "Tidak Adil", "3.4.0"),
         ("Sangat buruk! Menyesal sudah main game ini.", "Menyesal", "3.5.0"),
+        ("Game jelek banget, banyak bug dan lag parah.", "Jelek Banget", "3.2.0"),
+        ("Game tidak seru, sangat membosankan!", "Tidak Seru", "3.2.0"),
+        ("Mobile Legend lebih bagus daripada game ini.", "Kompetitor Lebih Bagus", "3.2.0"),
     ]
     for txt, title, ver in n1:
         r.append({"review_text": txt, "rating": 1, "title": title, "version": ver})

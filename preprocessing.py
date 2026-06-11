@@ -134,7 +134,7 @@ def stem_text(text):
     return " ".join(stemmed)
 
 
-def preprocess(text, use_stemming=True):
+def preprocess(text, use_stemming=True, use_stopwords=True):
     """
     Pipeline preprocessing lengkap.
     1. Case folding
@@ -142,7 +142,7 @@ def preprocess(text, use_stemming=True):
     3. Cleaning (URL, emoji, etc.)
     4. Normalisasi slang
     5. Negation handling
-    6. Stopword removal (keeps sentiment words)
+    6. Stopword removal (keeps sentiment words) (opsional)
     7. Stemming (opsional)
     """
     text = case_folding(text)
@@ -150,13 +150,14 @@ def preprocess(text, use_stemming=True):
     text = clean_text(text)
     text = normalize_slang(text)
     text = handle_negation(text)
-    text = remove_stopwords(text)
+    if use_stopwords:
+        text = remove_stopwords(text)
     if use_stemming:
         text = stem_text(text)
     return text
 
 
-def preprocess_dataframe(df, text_column="review_text", use_stemming=True):
+def preprocess_dataframe(df, text_column="review_text", use_stemming=True, use_stopwords=True):
     """
     Preprocessing seluruh DataFrame.
     Menambahkan kolom detail preprocessing ke DataFrame:
@@ -189,7 +190,10 @@ def preprocess_dataframe(df, text_column="review_text", use_stemming=True):
         tokens = norm.split()
         tokenized = ", ".join(tokens)
         # 5. Stopword Removal
-        stop = remove_stopwords(norm)
+        if use_stopwords:
+            stop = remove_stopwords(norm)
+        else:
+            stop = norm
         # 6. Stemming
         if use_stemming:
             stem = stem_text(stop)

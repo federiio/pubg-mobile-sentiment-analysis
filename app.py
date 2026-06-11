@@ -14,7 +14,7 @@ from model import NGRAM_OPTIONS
 # View modules (named 'views' instead of 'pages' to avoid Streamlit auto-detection)
 from views import (
     overview, upload_dataset, data_exploration,
-    preprocessing_page, ngram_extraction, train_model, classification,
+    preprocessing_page, ngram_extraction, train_model,
     evaluation, visualization, wordcloud_page,
     prediction, recommendations, about,
 )
@@ -82,9 +82,8 @@ def get_menu_items(t):
         ],
         f"⚙️ {t['nav_cat_analysis']}": [
             f"🔧 {t['nav_preprocessing']}",
-            f"🚀 {t['nav_train']}",
-            f"🧠 {t['nav_classification']}",
             f"📐 {t['nav_ngram']}",
+            f"🚀 {t['nav_train']}",
         ],
         f"📈 {t['nav_cat_results']}": [
             f"📋 {t['nav_evaluation']}",
@@ -182,7 +181,7 @@ with st.sidebar:
 _dispatch = {}
 _module_order = [
     overview, upload_dataset, data_exploration,
-    preprocessing_page, train_model, classification, ngram_extraction,
+    preprocessing_page, ngram_extraction, train_model,
     evaluation, visualization, wordcloud_page,
     prediction, recommendations, about,
 ]

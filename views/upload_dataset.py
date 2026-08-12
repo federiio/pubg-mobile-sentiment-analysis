@@ -192,7 +192,12 @@ def render(t):
         col1, col2, col3 = st.columns(3)
         col1.metric(t["total_reviews"], f"{len(df_filtered):,}")
         if "rating" in df.columns:
-            col2.metric(t.get("avg_rating", "Rata-rata Rating"), f"{df_filtered['rating'].mean():.2f} ⭐")
+            ratings_num = pd.to_numeric(df_filtered["rating"], errors="coerce")
+            avg_rating = ratings_num.mean()
+            if pd.notna(avg_rating):
+                col2.metric(t.get("avg_rating", "Rata-rata Rating"), f"{avg_rating:.2f} ⭐")
+            else:
+                col2.metric(t.get("avg_rating", "Rata-rata Rating"), "N/A ⭐")
         sentiment_counts = df_filtered["sentiment"].value_counts() if "sentiment" in df_filtered.columns else {}
         if len(sentiment_counts) > 0:
             dominant = sentiment_counts.index[0]

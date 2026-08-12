@@ -45,26 +45,32 @@ An interactive web application built with Streamlit to analyze the sentiment of 
 
 ## 🎮 How to Run
 
+### Option 1: Local Streamlit Dashboard
 1. **Start the Streamlit App**:
-
    ```bash
    streamlit run app.py
    ```
-
 2. **Open in Browser**:
    Navigate to `http://localhost:8501` to view the dashboard.
+
+### Option 2: Google Colab (Cloud Execution) ☁️
+1. Buka [Google Colab](https://colab.research.google.com/).
+2. Upload file `PUBG_Mobile_Sentiment_Analysis_Colab.ipynb` yang berada di direktori utama proyek ini.
+3. Jalankan sel-sel notebook secara berurutan (*Runtime -> Run all*) untuk mengeksekusi pipeline scraping, preprocessing, training model, evaluasi N-Gram, hingga prediksi interaktif.
 
 ## 📂 Project Structure
 
 ```text
-├── app.py              # Main Streamlit dashboard application
-├── scraper.py          # App Store scraper and data generator
-├── preprocessing.py    # Text cleaning and NLP pipeline
-├── model.py            # Naïve Bayes model training and evaluation
-├── requirements.txt    # Project dependencies
-├── data/               # Directory for raw and processed datasets
-└── models/             # Directory for saved pickle models
+├── app.py                                   # Main Streamlit dashboard application
+├── PUBG_Mobile_Sentiment_Analysis_Colab.ipynb # Notebook Jupyter untuk Google Colab
+├── scraper.py                               # App Store scraper and data generator
+├── preprocessing.py                         # Text cleaning and NLP pipeline
+├── model.py                                 # Naïve Bayes model training and evaluation
+├── requirements.txt                         # Project dependencies
+├── data/                                    # Directory for raw, processed datasets & dictionaries
+└── models/                                  # Directory for saved pickle models
 ```
+
 
 ## 📊 Methodology
 
